@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Cabane — Joyeux Noël Eudes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Special+Elite&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070503;
+      --wood-1: #160e08;
+      --wood-2: #22150d;
+      --wood-carve: #3c2617;
+      --amber: #ea9e36;
+      --amber-hot: #ffd57a;
+      --blood: #8c1616;
+      --blood-bright: #c81e1e;
+      --parchment-light: #e5d6b5;
+      --parchment-mid: #cdb78e;
+      --parchment-dark: #a88d62;
+      --ink: #18100a;
+      --gold-light: #ffefb3;
+      --gold-mid: #e6b84c;
+      --gold-dark: #8f6314;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--parchment-light);
+      font-family: 'Crimson Pro', Georgia, serif;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button, .card-3d {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    body {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(234, 158, 54, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 12% 85%, rgba(234, 120, 30, 0.12) 0%, transparent 40%),
+        repeating-linear-gradient(
+          90deg,
+          #100a06 0px,
+          #100a06 44px,
+          #140d08 44px,
+          #140d08 46px,
+          #120b07 46px,
+          #120b07 90px
+        );
+    }
+
+    /* VHS / CRT scanlines + film grain vignette */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at center, transparent 42%, rgba(0, 0, 0, 0.88) 100%);
+    }
+
+    /* Subtle candle flicker overlay */
+    .candle-light {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at 50% 25%, rgba(255, 166, 58, 0.11) 0%, transparent 62%);
+      animation: candleFlicker 5.5s infinite ease-in-out;
+    }
+
+    @keyframes candleFlicker {
+      0%, 100% { opacity: 0.75; }
+      18% { opacity: 0.95; }
+      32% { opacity: 0.65; }
+      48% { opacity: 1; }
+      67% { opacity: 0.72; }
+      84% { opacity: 0.92; }
+    }
+
+    canvas#embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Top utility bar (sound + replay) */
+    .top-controls {
+      position: fixed;
+      top: max(0.75rem, env(safe-area-inset-top));
+      right: max(0.85rem, env(safe-area-inset-right));
+      z-index: 60;
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .icon-btn {
+      background: rgba(16, 10, 6, 0.85);
+      border: 1px solid #4c3320;
+      color: var(--parchment-mid);
+      font-family: 'Special Elite', monospace;
+      font-size: 0.78rem;
+      padding: 0.4rem 0.7rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber-hot);
+    }
+
+    /* ================= INTRO SCREEN (Leshy in the dark) ================= */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      min-height: 100dvh;
+      z-index: 40;
+      background: radial-gradient(circle at 50% 38%, #150c06 0%, #050302 68%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.25rem env(safe-area-inset-bottom);
+      text-align: center;
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .leshy-eyes {
+      display: flex;
+      gap: 3rem;
+      margin-bottom: 2.2rem;
+      animation: eyeBreath 4.2s ease-in-out infinite;
+    }
+
+    .leshy-eyes.small {
+      gap: 2.1rem;
+      margin-bottom: 0.9rem;
+      transform: scale(0.8);
+    }
+
+    .eye {
+      width: 28px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, #fff7d6 0%, var(--amber) 52%, transparent 78%);
+      box-shadow: 0 0 22px 6px rgba(234, 158, 54, 0.55), 0 0 46px 12px rgba(234, 158, 54, 0.2);
+      position: relative;
+      animation: blink 6.5s infinite;
+    }
+
+    .eye::after {
+      content: "";
+      position: absolute;
+      inset: 2px 10px;
+      background: #120803;
+      border-radius: 50%;
+    }
+
+    @keyframes eyeBreath {
+      0%, 100% { transform: scale(1); opacity: 0.82; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    @keyframes blink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.08); }
+    }
+
+    .intro-dialogue {
+      max-width: 560px;
+      min-height: 4.5rem;
+      font-family: 'Special Elite', monospace;
+      font-size: clamp(1.05rem, 2.5vw, 1.32rem);
+      line-height: 1.65;
+      color: #f3e2c2;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      margin-bottom: 2.2rem;
+    }
+
+    .enter-btn {
+      background: linear-gradient(180deg, #3b2414 0%, #1f1209 100%);
+      color: var(--amber-hot);
+      border: 2px solid var(--amber);
+      padding: 0.9rem 2rem;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 26px rgba(234, 158, 54, 0.25), inset 0 0 12px rgba(0, 0, 0, 0.7);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, #4f311b 0%, #2a180c 100%);
+      box-shadow: 0 0 36px rgba(234, 158, 54, 0.48), inset 0 0 12px rgba(0, 0, 0, 0.5);
+    }
+
+    .intro-sub {
+      margin-top: 0.9rem;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.78rem;
+      color: #8f7758;
+    }
+
+    /* ================= MAIN TABLE SCENE ================= */
+    .scene {
+      position: relative;
+      z-index: 10;
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.2rem 1.2rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 1.7rem;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .cabin-tag {
+      display: inline-block;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--amber);
+      border-top: 1px solid rgba(234, 158, 54, 0.4);
+      border-bottom: 1px solid rgba(234, 158, 54, 0.4);
+      padding: 0.28rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.85rem, 4.5vw, 3rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #f6e7c8;
+      text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95), 0 0 28px rgba(234, 158, 54, 0.25);
+      margin-bottom: 1rem;
+    }
+
+    /* Leshy's live speech box */
+    .leshy-speech {
+      background: rgba(10, 6, 4, 0.92);
+      border: 2px solid #523822;
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.9), 0 10px 30px rgba(0, 0, 0, 0.75);
+      padding: 1rem 1.4rem;
+      border-radius: 4px;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.98rem;
+      line-height: 1.6;
+      color: #f0dec0;
+      min-height: 4.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .leshy-speech::before,
+    .leshy-speech::after {
+      content: "✦";
+      position: absolute;
+      color: #6b4829;
+      font-size: 0.85rem;
+    }
+
+    .leshy-speech::before { left: 0.65rem; top: 0.5rem; }
+    .leshy-speech::after { right: 0.65rem; bottom: 0.5rem; }
+
+    /* Carved Wooden Playmat */
+    .playmat {
+      width: 100%;
+      background:
+        linear-gradient(180deg, rgba(36, 22, 13, 0.88) 0%, rgba(19, 12, 7, 0.95) 100%);
+      border: 3px solid #442b1a;
+      border-radius: 10px;
+      padding: 2rem 1.4rem 2.2rem;
+      box-shadow:
+        inset 0 0 0 2px #1a0f08,
+        inset 0 0 70px rgba(0, 0, 0, 0.9),
+        0 24px 55px rgba(0, 0, 0, 0.88);
+      position: relative;
+    }
+
+    .playmat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px dashed rgba(234, 158, 54, 0.25);
+      font-family: 'Special Elite', monospace;
+      font-size: 0.84rem;
+      color: #b89c74;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+    }
+
+    .scale-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--amber);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+      gap: 2.2rem;
+      justify-items: center;
+    }
+
+    /* Carved wood slot around each card */
+    .carved-slot {
+      width: 100%;
+      max-width: 390px;
+      padding: 0.7rem;
+      border: 2px solid rgba(110, 74, 42, 0.45);
+      border-radius: 12px;
+      background: rgba(8, 5, 3, 0.42);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85);
+      perspective: 1300px;
+    }
+
+    .card-3d {
+      width: 100%;
+      display: grid;
+      position: relative;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .card-3d.flipped {
+      transform: rotateY(180deg);
+      cursor: default;
+    }
+
+    .card-face {
+      grid-area: 1 / 1;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= CARD BACK ================= */
+    .card-back {
+      transform: rotateY(0deg);
+      min-height: 460px;
+      background:
+        radial-gradient(circle at 50% 42%, #3a2415 0%, #1a0f08 75%);
+      border: 4px solid #6d4a2a;
+      box-shadow:
+        inset 0 0 0 6px #150c06,
+        inset 0 0 0 8px #593b20,
+        0 18px 36px rgba(0, 0, 0, 0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card-3d:not(.flipped):hover .card-back {
+      transform: translateY(-6px);
+      box-shadow:
+        inset 0 0 0 6px #150c06,
+        inset 0 0 0 8px var(--amber),
+        0 24px 44px rgba(0, 0, 0, 0.92),
+        0 0 30px rgba(234, 158, 54, 0.32);
+    }
+
+    .card-back.gold-back {
+      border-color: var(--gold-dark);
+      box-shadow:
+        inset 0 0 0 6px #150c06,
+        inset 0 0 0 8px #996d1e,
+        0 18px 36px rgba(0, 0, 0, 0.8);
+    }
+
+    .card-back-art {
+      width: 132px;
+      height: 132px;
+      margin-bottom: 1.4rem;
+      filter: drop-shadow(0 0 12px rgba(234, 158, 54, 0.3));
+    }
+
+    .card-back-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.4rem;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #f5e2bd;
+      margin-bottom: 0.45rem;
+    }
+
+    .card-back-sub {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.88rem;
+      color: var(--amber);
+    }
+
+    .flip-prompt {
+      margin-top: 1.8rem;
+      padding: 0.48rem 1.15rem;
+      border: 1px solid rgba(234, 158, 54, 0.6);
+      background: rgba(234, 158, 54, 0.12);
+      border-radius: 3px;
+      font-family: 'Special Elite', monospace;
+      font-size: 0.82rem;
+      color: var(--amber-hot);
+      animation: pulseGlow 2.3s infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(234, 158, 54, 0.35); }
+      50% { box-shadow: 0 0 0 10px rgba(234, 158, 54, 0); }
+    }
+
+    /* ================= CARD FRONT (Authentic Inscryption Parchment) ================= */
+    .card-front {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 25% 18%, var(--parchment-light) 0%, var(--parchment-mid) 58%, var(--parchment-dark) 100%);
+      color: var(--ink);
+      border: 5px solid #22140b;
+      box-shadow:
+        inset 0 0 0 2px #6b4c2d,
+        inset 0 0 36px rgba(68, 42, 16, 0.45),
+        0 20px 42px rgba(0, 0, 0, 0.88);
+      padding: 1rem 1.1rem 0.9rem;
+      justify-content: space-between;
+    }
+
+    .card-front.rare-front {
+      background:
+        radial-gradient(circle at 28% 18%, var(--gold-light) 0%, var(--gold-mid) 56%, #b68425 100%);
+      border-color: #3d2705;
+      box-shadow:
+        inset 0 0 0 2px #fff2bf,
+        inset 0 0 38px rgba(112, 72, 8, 0.4),
+        0 20px 42px rgba(0, 0, 0, 0.88),
+        0 0 30px rgba(230, 184, 76, 0.28);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2.5px solid var(--ink);
+      padding-bottom: 0.4rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .card-title {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .blood-cost {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .blood-drop {
+      width: 14px;
+      height: 18px;
+      display: inline-block;
+    }
+
+    .rare-badge {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: #4a2a04;
+      border: 1.5px solid #4a2a04;
+      padding: 0.1rem 0.42rem;
+      border-radius: 3px;
+    }
+
+    /* Woodcut Art Frame */
+    .woodcut-frame {
+      background: #140c07;
+      border: 2.5px solid var(--ink);
+      border-radius: 3px;
+      height: 152px;
+      margin-bottom: 0.75rem;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .woodcut-frame.gold-art {
+      background: radial-gradient(circle at 50% 45%, #3d2608 0%, #180f04 82%);
+      border-color: #3d2705;
+    }
+
+    .card-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      font-size: 0.97rem;
+      line-height: 1.46;
+      color: #1f140c;
+    }
+
+    .sigil-box {
+      background: rgba(24, 16, 10, 0.1);
+      border: 1.5px solid rgba(24, 16, 10, 0.55);
+      border-left: 4px solid var(--blood);
+      padding: 0.6rem 0.75rem;
+      border-radius: 2px;
+      font-size: 0.92rem;
+    }
+
+    .sigil-box strong {
+      font-family: 'Cinzel', serif;
+      font-size: 0.88rem;
+      color: var(--blood);
+      display: block;
+      margin-bottom: 0.2rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hand-delivery-seal {
+      background: #1a1109;
+      color: #fae6bc;
+      border: 2px dashed var(--gold-mid);
+      border-radius: 4px;
+      padding: 0.7rem 0.8rem;
+      text-align: center;
+    }
+
+    .hand-delivery-seal .seal-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .hand-delivery-seal .seal-desc {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.84rem;
+      color: #e8d2a4;
+      line-height: 1.4;
+    }
+
+    .eshop-guide {
+      font-size: 0.86rem;
+      line-height: 1.4;
+      background: rgba(24, 16, 10, 0.09);
+      padding: 0.5rem 0.7rem;
+      border-radius: 3px;
+      border: 1px solid rgba(24, 16, 10, 0.25);
+    }
+
+    .eshop-guide ol {
+      margin-left: 1.1rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Classic Inscryption Bottom Stats (Attack Left / Sigil Center / Health Right) */
+    .card-footer-stats {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      border-top: 2.5px solid var(--ink);
+      padding-top: 0.45rem;
+      margin-top: 0.7rem;
+    }
+
+    .stat-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .stat-num {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.55rem;
+      color: var(--ink);
+    }
+
+    .stat-lbl {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.75;
+    }
+
+    .switch-pill {
+      font-family: 'Special Elite', monospace;
+      font-size: 0.74rem;
+      background: #18100a;
+      color: #f3dfb8;
+      padding: 0.24rem 0.6rem;
+      border-radius: 3px;
+      border: 1px solid #5c3d22;
+      margin-bottom: 0.2rem;
+    }
+
+    /* ================= BELL & FINAL REVEAL ================= */
+    .bottom-area {
+      margin-top: 2rem;
+      width: 100%;
+      max-width: 740px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    .bell-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: linear-gradient(180deg, #5c3b16 0%, #2d1b09 100%);
+      color: var(--amber-hot);
+      border: 2px solid var(--gold-mid);
+      padding: 0.7rem 1.5rem;
+      border-radius: 6px;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .bell-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(234, 158, 54, 0.28);
+    }
+
+    .bell-btn:active {
+      transform: scale(0.96);
+    }
+
+    .final-card {
+      width: 100%;
+      background: rgba(12, 7, 4, 0.92);
+      border: 2px solid #3f2918;
+      border-radius: 8px;
+      padding: 1.5rem 1.7rem;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+      opacity: 0.4;
+      transform: translateY(6px);
+      transition: opacity 0.7s ease, transform 0.7s ease, border-color 0.7s ease;
+    }
+
+    .final-card.unlocked {
+      opacity: 1;
+      transform: translateY(0);
+      border-color: var(--amber);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.85), 0 0 28px rgba(234, 158, 54, 0.16);
+    }
+
+    .final-card h2 {
+      font-family: 'Cinzel', serif;
+      color: var(--amber-hot);
+      font-size: 1.45rem;
+      letter-spacing: 0.06em;
+      margin-bottom: 0.65rem;
+    }
+
+    .final-card p {
+      font-size: 1.08rem;
+      line-height: 1.6;
+      color: #ebd9b7;
+    }
+
+    .signature {
+      margin-top: 0.9rem;
+      font-family: 'Special Elite', monospace;
+      color: var(--amber);
+      font-size: 0.98rem;
+    }
+
+    @media (max-width: 680px) {
+      .scene {
+        padding: calc(3.5rem + env(safe-area-inset-top)) 0.85rem calc(2.5rem + env(safe-area-inset-bottom));
+      }
+      .playmat {
+        padding: 1.15rem 0.7rem 1.4rem;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      .carved-slot {
+        padding: 0.5rem;
+      }
+      .woodcut-frame {
+        height: 130px;
+      }
+      .card-front {
+        padding: 0.9rem 0.95rem 0.85rem;
+      }
+      .card-back {
+        min-height: 410px;
+      }
+      .leshy-speech {
+        font-size: 0.92rem;
+        padding: 0.85rem 1rem;
+      }
+      .final-card {
+        padding: 1.2rem 1.1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="candle-light" aria-hidden="true"></div>
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
+
+  <div class="top-controls">
+    <button type="button" class="icon-btn" id="sound-toggle" aria-pressed="true">🔊 Son : ON</button>
+    <button type="button" class="icon-btn" id="replay-btn">↺ Rejouer</button>
+  </div>
+
+  <!-- ÉCRAN D'INTRO : LA CABANE DE LESHY -->
+  <div id="intro-screen">
+    <div class="leshy-eyes" aria-hidden="true">
+      <div class="eye"></div>
+      <div class="eye"></div>
+    </div>
+    <p class="intro-dialogue" id="intro-text"></p>
+    <button type="button" class="enter-btn" id="enter-cabin-btn">S'asseoir à la table</button>
+    <span class="intro-sub">Activer le son pour l'ambiance de la cabane</span>
+  </div>
+
+  <!-- TABLE DE JEU -->
+  <main class="scene">
+    <div class="leshy-eyes small" aria-hidden="true">
+      <div class="eye"></div>
+      <div class="eye"></div>
+    </div>
+
+    <header>
+      <div class="cabin-tag">Veille de Noël • La Cabane</div>
+      <h1>JOYEUX NOËL, EUDES</h1>
+      <div class="leshy-speech" id="leshy-speech">
+        Deux cartes reposent devant toi, Eudes. Retourne-les pour découvrir ce que le destin — et ton grand frère — t'ont réservé...
+      </div>
+    </header>
+
+    <section class="playmat" aria-label="Table de jeu Inscryption">
+      <div class="playmat-header">
+        <span>PLATEAU DE LA CABANE</span>
+        <span class="scale-indicator" id="progress-label">⚖️ Cartes révélées : 0 / 2</span>
+      </div>
+
+      <div class="cards-grid">
+        <!-- CARTE 1 : INSCRYPTION -->
+        <div class="carved-slot">
+          <div class="card-3d" id="card-inscryption" role="button" tabindex="0" aria-label="Retourner la carte Inscryption">
+            <!-- Dos -->
+            <div class="card-face card-back">
+              <svg class="card-back-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="52" stroke="#ea9e36" stroke-width="2" stroke-dasharray="5 4"/>
+                <polygon points="60,14 72,48 106,60 72,72 60,106 48,72 14,60 48,48" stroke="#ea9e36" stroke-width="2" fill="rgba(234,158,54,0.1)"/>
+                <ellipse cx="45" cy="58" rx="9" ry="5" fill="#ea9e36"/>
+                <ellipse cx="75" cy="58" rx="9" ry="5" fill="#ea9e36"/>
+                <circle cx="45" cy="58" r="2.6" fill="#150c06"/>
+                <circle cx="75" cy="58" r="2.6" fill="#150c06"/>
+              </svg>
+              <div class="card-back-title">CARTE I</div>
+              <div class="card-back-sub">Bête de la Cabane</div>
+              <div class="flip-prompt">Cliquer pour retourner</div>
+            </div>
+
+            <!-- Face -->
+            <div class="card-face card-front">
+              <div>
+                <div class="card-top">
+                  <span class="card-title">Inscryption</span>
+                  <span class="blood-cost" title="Coût : 2 gouttes de sang">
+                    <svg class="blood-drop" viewBox="0 0 16 20"><path d="M8 1 C8 1 2 9 2 13.5 C2 16.8 4.7 19 8 19 C11.3 19 14 16.8 14 13.5 C14 9 8 1 8 1 Z" fill="#9c1414" stroke="#18100a" stroke-width="1.3"/></svg>
+                    <svg class="blood-drop" viewBox="0 0 16 20"><path d="M8 1 C8 1 2 9 2 13.5 C2 16.8 4.7 19 8 19 C11.3 19 14 16.8 14 13.5 C14 9 8 1 8 1 Z" fill="#9c1414" stroke="#18100a" stroke-width="1.3"/></svg>
+                  </span>
+                </div>
+
+                <!-- Illustration gravure sur bois style Inscryption -->
+                <div class="woodcut-frame">
+                  <svg viewBox="0 0 320 150" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <radialGradient id="leshyGlow" cx="50%" cy="42%" r="55%">
+                        <stop offset="0%" stop-color="#ea9e36" stop-opacity="0.34"/>
+                        <stop offset="100%" stop-color="#0d0704" stop-opacity="0"/>
+                      </radialGradient>
+                    </defs>
+                    <rect width="320" height="150" fill="#100905"/>
+                    <rect width="320" height="150" fill="url(#leshyGlow)"/>
+                    <!-- Forêt sombre gravée -->
+                    <polygon points="18,150 42,60 66,150" fill="#21130a"/>
+                    <polygon points="52,150 72,82 92,150" fill="#180e07"/>
+                    <polygon points="228,150 248,80 268,150" fill="#180e07"/>
+                    <polygon points="254,150 278,56 302,150" fill="#21130a"/>
+                    <!-- Silhouette de la cabane / Leshy -->
+                    <path d="M105 92 Q160 32 215 92" stroke="#3c2617" stroke-width="2" fill="none"/>
+                    <!-- Yeux brillants -->
+                    <ellipse cx="134" cy="54" rx="14" ry="7" fill="#ffd166"/>
+                    <ellipse cx="186" cy="54" rx="14" ry="7" fill="#ffd166"/>
+                    <circle cx="134" cy="54" r="3.8" fill="#120803"/>
+                    <circle cx="186" cy="54" r="3.8" fill="#120803"/>
+                    <!-- Trois cartes sur la table -->
+                    <rect x="114" y="90" width="26" height="36" rx="2" fill="#dfd0b0" stroke="#18100a" stroke-width="2" transform="rotate(-11 127 108)"/>
+                    <rect x="147" y="85" width="26" height="36" rx="2" fill="#dfd0b0" stroke="#18100a" stroke-width="2"/>
+                    <rect x="180" y="90" width="26" height="36" rx="2" fill="#dfd0b0" stroke="#18100a" stroke-width="2" transform="rotate(11 193 108)"/>
+                    <text x="160" y="140" text-anchor="middle" fill="#ea9e36" font-family="Cinzel, serif" font-size="9.5" letter-spacing="3">LE JEU DE CARTES CULTE</text>
+                  </svg>
+                </div>
+
+                <div class="card-content">
+                  <p>
+                    <strong>Inscryption</strong> est un jeu de cartes roguelike sombre, rempli d'énigmes, de stratégies folles et de secrets cachés dans la cabane… Je ne te spoile rien, tu dois le découvrir par toi-même !
+                  </p>
+                  <div class="sigil-box">
+                    <strong>Sigil : Promesse du Grand Frère</strong>
+                    tu m'a fait confiance avec outer wilds fais moi confiance avec inscryption c'est un banger.
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-footer-stats">
+                <div class="stat-block">
+                  <span class="stat-num">∞</span>
+                  <span class="stat-lbl">Mystère</span>
+                </div>
+                <span class="switch-pill">Nintendo Switch</span>
+                <div class="stat-block">
+                  <span class="stat-num">10</span>
+                  <span class="stat-lbl">Hype</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARTE 2 : CARTE CADEAU NINTENDO eSHOP 15€ -->
+        <div class="carved-slot">
+          <div class="card-3d" id="card-eshop" role="button" tabindex="0" aria-label="Retourner la carte cadeau Nintendo eShop 15 euros">
+            <!-- Dos -->
+            <div class="card-face card-back gold-back">
+              <svg class="card-back-art" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="52" stroke="#e6b84c" stroke-width="2" stroke-dasharray="4 4"/>
+                <rect x="26" y="38" width="68" height="48" rx="6" stroke="#e6b84c" stroke-width="2.6" fill="rgba(230,184,76,0.12)"/>
+                <line x1="60" y1="38" x2="60" y2="86" stroke="#e6b84c" stroke-width="2.6"/>
+                <line x1="26" y1="60" x2="94" y2="60" stroke="#e6b84c" stroke-width="2.6"/>
+                <path d="M60 38 C49 22, 36 26, 44 38 Z" stroke="#e6b84c" stroke-width="2.2" fill="rgba(230,184,76,0.2)"/>
+                <path d="M60 38 C71 22, 84 26, 76 38 Z" stroke="#e6b84c" stroke-width="2.2" fill="rgba(230,184,76,0.2)"/>
+              </svg>
+              <div class="card-back-title">CARTE II</div>
+              <div class="card-back-sub">Peau Dorée • Carte Rare</div>
+              <div class="flip-prompt">Cliquer pour retourner</div>
+            </div>
+
+            <!-- Face -->
+            <div class="card-face card-front rare-front">
+              <div>
+                <div class="card-top">
+                  <span class="card-title">eShop Doré</span>
+                  <span class="rare-badge">★ RARE</span>
+                </div>
+
+                <div class="woodcut-frame gold-art">
+                  <div style="text-align:center; padding:0.5rem;">
+                    <div style="font-family:'Special Elite', monospace; font-size:0.8rem; letter-spacing:0.18em; color:#f0c766;">CARTE CADEAU NINTENDO eSHOP</div>
+                    <div style="font-family:'Cinzel', serif; font-size:3.25rem; font-weight:900; line-height:1.05; color:#fff2bf; text-shadow:0 0 22px rgba(230,184,76,0.55);">15 €</div>
+                    <div style="font-family:'Crimson Pro', serif; font-size:0.95rem; font-weight:600; color:#e6c273;">Valable sur ta Nintendo Switch</div>
+                  </div>
+                </div>
+
+                <div class="card-content">
+                  <p>
+                    Vu qu'<strong>Inscryption est en promo</strong>, je t'offre en plus <strong>15 € sur le Nintendo eShop</strong> pour te prendre ce que tu veux sur ta Switch !
+                  </p>
+
+                  <div class="hand-delivery-seal">
+                    <div class="seal-title">🔑 Code en main propre</div>
+                    <div class="seal-desc">
+                      Demande-moi le code directement, je te le donne tout de suite !
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-footer-stats">
+                <div class="stat-block">
+                  <span class="stat-num">15€</span>
+                  <span class="stat-lbl">Or</span>
+                </div>
+                <span class="switch-pill">Switch eShop</span>
+                <div class="stat-block">
+                  <span class="stat-num">★</span>
+                  <span class="stat-lbl">Rare</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="bottom-area">
+      <button type="button" class="bell-btn" id="bell-btn">
+        🔔 Sonner la cloche de la cabane
+      </button>
+
+      <section class="final-card" id="final-card">
+        <h2>Joyeux Noël, Eudes !</h2>
+        <p>
+          Les deux cartes sont révélées ! Je m'occupe de te prendre <strong>Inscryption</strong> sur ta Switch, et demande-moi ton code <strong>Nintendo eShop de 15 €</strong> en main propre. Bonne partie dans la cabane… et ne fais pas trop confiance au maître du jeu !
+        </p>
+        <div class="signature">— Ton grand frère</div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ================= AUDIO PROCEDURAL (Style Inscryption) =================
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio() {
+      if (!soundEnabled) return null;
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // Voix grave type Leshy (court blip sourd)
+    function playVoiceBlip() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(105 + Math.random() * 28, ctx.currentTime);
+      gain.gain.setValueAtTime(0.035, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.05);
+    }
+
+    // Bruit de carte retournée sur la table en bois
+    function playCardFlip() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Frottement papier (bruit blanc filtré)
+      const bufferSize = ctx.sampleRate * 0.14;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1200, now);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.18, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      // Petit "thud" sur le bois
+      const thud = ctx.createOscillator();
+      const tGain = ctx.createGain();
+      thud.type = "sine";
+      thud.frequency.setValueAtTime(120, now + 0.07);
+      thud.frequency.exponentialRampToValueAtTime(48, now + 0.2);
+      tGain.gain.setValueAtTime(0.18, now + 0.07);
+      tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      thud.connect(tGain);
+      tGain.connect(ctx.destination);
+      thud.start(now + 0.07);
+      thud.stop(now + 0.23);
+    }
+
+    // Cloche de combat d'Inscryption
+    function playBell() {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [587.3, 880, 1174.6, 1760];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx % 2 === 0 ? "sine" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.11 / (idx + 1), now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.45 - idx * 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.5);
+      });
+    }
+
+    // ================= EFFET MACHINE À ÉCRIRE (LESHY) =================
+    let typingTimer = null;
+    function typeText(el, text, withSound = true) {
+      if (typingTimer) clearInterval(typingTimer);
+      el.textContent = "";
+      let i = 0;
+      typingTimer = setInterval(() => {
+        el.textContent += text[i];
+        if (withSound && i % 3 === 0 && text[i] !== " ") {
+          playVoiceBlip();
+        }
+        i++;
+        if (i >= text.length) {
+          clearInterval(typingTimer);
+          typingTimer = null;
+        }
+      }, 28);
+    }
+
+    // ================= INTRO =================
+    const introScreen = document.getElementById("intro-screen");
+    const introText = document.getElementById("intro-text");
+    const enterBtn = document.getElementById("enter-cabin-btn");
+    const speechEl = document.getElementById("leshy-speech");
+
+    const INTRO_LINE = "« ...Eudes. Te voilà enfin dans la cabane. Approche-toi de la table… deux cartes de Noël t'attendent. »";
+    typeText(introText, INTRO_LINE, false);
+
+    enterBtn.addEventListener("click", () => {
+      ensureAudio();
+      playBell();
+      introScreen.classList.add("hidden");
+      setTimeout(() => {
+        typeText(
+          speechEl,
+          "Deux cartes reposent devant toi, Eudes. Clique dessus pour les retourner une par une...",
+          true
+        );
+      }, 350);
+    });
+
+    // ================= CARTES INTERACTIVES =================
+    const cardInscryption = document.getElementById("card-inscryption");
+    const cardEshop = document.getElementById("card-eshop");
+    const progressLabel = document.getElementById("progress-label");
+    const finalCard = document.getElementById("final-card");
+    const flipped = new Set();
+
+    const CARD_REACTIONS = {
+      "card-inscryption":
+        "« Inscryption… Un excellent choix. N'oublie pas : chaque sacrifice a un prix. »",
+      "card-eshop":
+        "« Une Peau Dorée de 15 € pour le Nintendo eShop ! Le code est en sécurité : demande-le moi directement. »"
+    };
+
+    function flipCard(card) {
+      if (card.classList.contains("flipped")) return;
+      ensureAudio();
+      playCardFlip();
+      card.classList.add("flipped");
+      flipped.add(card.id);
+      progressLabel.textContent = `⚖️ Cartes révélées : ${flipped.size} / 2`;
+
+      if (flipped.size === 2) {
+        finalCard.classList.add("unlocked");
+        setTimeout(() => {
+          typeText(
+            speechEl,
+            "« Toutes tes cartes sont sur la table, Eudes. Joyeux Noël ! »",
+            true
+          );
+        }, 250);
+      } else {
+        typeText(speechEl, CARD_REACTIONS[card.id], true);
+      }
+    }
+
+    [cardInscryption, cardEshop].forEach((card) => {
+      card.addEventListener("click", () => flipCard(card));
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          flipCard(card);
+        }
+      });
+    });
+
+    // ================= CLOCHE & CONTRÔLES =================
+    const bellBtn = document.getElementById("bell-btn");
+    const bellQuotes = [
+      "« DING ! Le tour commence, Eudes. Prépare ta Switch ! »",
+      "« DING ! Les yeux dans l'ombre te souhaitent un Joyeux Noël ! »",
+      "« DING ! N'oublie pas de réclamer ton code eShop de 15 € en main propre ! »"
+    ];
+    let bellCount = 0;
+
+    bellBtn.addEventListener("click", () => {
+      ensureAudio();
+      playBell();
+      typeText(speechEl, bellQuotes[bellCount % bellQuotes.length], true);
+      bellCount++;
+    });
+
+    const soundToggle = document.getElementById("sound-toggle");
+    soundToggle.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      soundToggle.textContent = soundEnabled ? "🔊 Son : ON" : "🔇 Son : OFF";
+      soundToggle.setAttribute("aria-pressed", String(soundEnabled));
+    });
+
+    const replayBtn = document.getElementById("replay-btn");
+    replayBtn.addEventListener("click", () => {
+      flipped.clear();
+      cardInscryption.classList.remove("flipped");
+      cardEshop.classList.remove("flipped");
+      finalCard.classList.remove("unlocked");
+      progressLabel.textContent = "⚖️ Cartes révélées : 0 / 2";
+      introScreen.classList.remove("hidden");
+      typeText(introText, INTRO_LINE, false);
+    });
+
+    // ================= BRAISES / POUSSIÈRE DE BOUGIE =================
+    const canvas = document.getElementById("embers");
+    const ctx = canvas.getContext("2d");
+    const particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 42; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.1 + 0.5,
+        vy: -(Math.random() * 0.45 + 0.14),
+        vx: (Math.random() - 0.5) * 0.28,
+        alpha: Math.random() * 0.55 + 0.18
+      });
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
+        p.y += p.vy;
+        p.x += p.vx;
+        if (p.y < -10) {
+          p.y = canvas.height + 10;
+          p.x = Math.random() * canvas.width;
+        }
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(238, 162, 58, ${p.alpha})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
